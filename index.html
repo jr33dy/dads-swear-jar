@@ -949,12 +949,10 @@
                 const title = encodeURIComponent("Dad's Swear Jar!");
                 const encodedMsg = encodeURIComponent(message);
                 const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?title=${title}&message=${encodedMsg}&tags=coin,rotating_light&_=${Date.now()}`;
-                // Using an Image GET request completely bypasses browser CORS restrictions
-                const img = new Image();
-                img.src = url;
+                fetch(url, { mode: 'no-cors', referrerPolicy: 'no-referrer', keepalive: true }).catch(() => {});
             } catch (e) {
                 console.warn('ntfy push failed:', e);
-                spawnBubble("Push blocked!", 'bg-amber-100 text-amber-900 border-white');
+                spawnBubble("Push error!", 'bg-amber-100 text-amber-900 border-white');
             }
         }
 
