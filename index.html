@@ -943,9 +943,6 @@
             }
         }
 
-        // Send a true closed-app push notification via ntfy.sh (standard CORS POST so we see real status)
-        async function sendNtfyPush(customMessage = null, isTest = false) {
-            const topic = (state.ntfyTopic || '').trim();
         // Send a true closed-app push notification via ntfy.sh using a hidden iframe
         // (bypasses fetch/CORS blocks and hides the referrer)
         async function sendNtfyPush(customMessage = null, isTest = false) {
