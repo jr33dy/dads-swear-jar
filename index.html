@@ -369,7 +369,7 @@
             coinValue: 0.50,
             currency: '£',
             soundEnabled: true,
-            notifyEnabled: false,
+            notifyEnabled: localStorage.getItem('dsj_notifyEnabled') === 'true',
             ntfyTopic: ''
         };
 
@@ -946,13 +946,10 @@
             try {
                 const total = formatMoney(state.coinCount * state.coinValue);
                 const message = customMessage || `Someone just added a coin! Total loot is now ${total} (${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'}).`;
-                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                const title = encodeURIComponent("Dad's Swear Jar!");
+                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}?title=${title}&tags=coin,rotating_light`, {
                     method: 'POST',
-                    body: message,
-                    headers: {
-                        'Title': "Dad's Swear Jar!",
-                        'Tags': 'coin,rotating_light'
-                    }
+                    body: message
                 });
             } catch (e) {
                 console.warn('ntfy push failed:', e);
@@ -1095,15 +1092,18 @@
             }
             if (state.notifyEnabled && Notification.permission === 'granted') {
                 state.notifyEnabled = false;
+                localStorage.setItem('dsj_notifyEnabled', 'false');
                 updateUI();
                 return;
             }
             const perm = await Notification.requestPermission();
             if (perm === 'granted') {
                 state.notifyEnabled = true;
+                localStorage.setItem('dsj_notifyEnabled', 'true');
                 spawnBubble("Alerts turned on! 🔔", 'bg-emerald-200 text-emerald-900 border-white');
             } else {
                 state.notifyEnabled = false;
+                localStorage.setItem('dsj_notifyEnabled', 'false');
             }
             updateUI();
         });
