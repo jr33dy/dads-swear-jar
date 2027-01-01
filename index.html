@@ -940,19 +940,23 @@
         }
 
         // Send a true closed-app push notification via ntfy.sh
-        function sendNtfyPush(customMessage = null) {
+        async function sendNtfyPush(customMessage = null) {
             const topic = (state.ntfyTopic || '').trim();
             if (!topic) return;
             try {
                 const total = formatMoney(state.coinCount * state.coinValue);
                 const message = customMessage || `Someone just added a coin! Total loot is now ${total} (${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'}).`;
-                const title = encodeURIComponent("Dad's Swear Jar!");
-                const encodedMsg = encodeURIComponent(message);
-                const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?title=${title}&message=${encodedMsg}&tags=coin,rotating_light&_=${Date.now()}`;
-                fetch(url, { mode: 'no-cors', referrerPolicy: 'no-referrer', keepalive: true }).catch(() => {});
+                const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    body: `Dad's Swear Jar: ${message}`
+                });
+                if (!res.ok) {
+                    spawnBubble(`Push HTTP ${res.status}`, 'bg-red-100 text-red-900 border-white');
+                }
             } catch (e) {
                 console.warn('ntfy push failed:', e);
-                spawnBubble("Push error!", 'bg-amber-100 text-amber-900 border-white');
+                spawnBubble(`Err: ${e.message || 'Blocked'}`, 'bg-amber-100 text-amber-900 border-white');
             }
         }
 
