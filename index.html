@@ -228,9 +228,12 @@
 
                 <!-- Closed-App Android Push (ntfy.sh) -->
                 <div class="flex flex-col gap-1.5 pt-2 border-t-2 border-dashed border-sky-100">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Android Push Topic (ntfy.sh)</span>
-                        <button id="testPushBtn" class="text-[11px] font-extrabold text-sky-600 hover:text-sky-800 underline cursor-pointer">Send Test</button>
+                        <div class="flex items-center gap-2">
+                            <button id="openTestUrlBtn" class="text-[11px] font-extrabold text-emerald-600 hover:text-emerald-800 underline cursor-pointer">Direct Link</button>
+                            <button id="testPushBtn" class="text-[11px] font-extrabold text-sky-600 hover:text-sky-800 underline cursor-pointer">Send Test</button>
+                        </div>
                     </div>
                     <input id="ntfyTopicInput" type="text" placeholder="e.g. dads-jar-secret-9482" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 font-bold text-sm text-slate-700 outline-none focus:border-sky-400">
                     <span class="text-[10px] font-bold text-slate-400 leading-tight">Subscribe to this exact topic in the free <b>ntfy</b> Android app to get alerts even when closed!</span>
@@ -850,6 +853,7 @@
         const notifyText = document.getElementById('notifyText');
         const ntfyTopicInput = document.getElementById('ntfyTopicInput');
         const testPushBtn = document.getElementById('testPushBtn');
+        const openTestUrlBtn = document.getElementById('openTestUrlBtn');
         const glassJar = document.getElementById('glassJar');
         const bubbleContainer = document.getElementById('bubbleContainer');
 
@@ -939,31 +943,32 @@
             }
         }
 
-        // Send a true closed-app push notification via ntfy.sh
-        async function sendNtfyPush(customMessage = null) {
+        // Send a true closed-app push notification via ntfy.sh (standard CORS POST so we see real status)
+        async function sendNtfyPush(customMessage = null, isTest = false) {
             const topic = (state.ntfyTopic || '').trim();
-            if (!topic) return;
+            if (!topic) return false;
             try {
                 const total = formatMoney(state.coinCount * state.coinValue);
                 const message = customMessage || `Someone just added a coin! Total loot is now ${total} (${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'}).`;
                 const text = "Dad's Swear Jar: " + message;
                 const postUrl = `https://ntfy.sh/${encodeURIComponent(topic)}`;
 
-                // sendBeacon is designed for fire-and-forget pings and avoids CORS preflight issues
-                const sent = navigator.sendBeacon
-                    ? navigator.sendBeacon(postUrl, new Blob([text], { type: 'text/plain' }))
-                    : false;
+                const res = await fetch(postUrl, {
+                    method: 'POST',
+                    body: text
+                });
 
-                if (!sent) {
-                    await fetch(postUrl, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        body: text
-                    });
+                if (res.ok) {
+                    if (isTest) spawnBubble(`Sent OK! (${res.status}) 🚀`, 'bg-emerald-200 text-emerald-900 border-white');
+                    return true;
+                } else {
+                    spawnBubble(`ntfy HTTP ${res.status}`, 'bg-amber-100 text-amber-900 border-white');
+                    return false;
                 }
             } catch (e) {
                 console.warn('ntfy push failed:', e);
-                spawnBubble('Push failed: ' + (e.message || 'blocked'), 'bg-amber-100 text-amber-900 border-white');
+                spawnBubble('Err: ' + (e.message || 'blocked'), 'bg-amber-100 text-amber-900 border-white');
+                return false;
             }
         }
 
@@ -1119,7 +1124,7 @@
             updateUI();
         });
 
-        // ntfy.sh Topic Input & Test Button
+        // ntfy.sh Topic Input & Test Buttons
         ntfyTopicInput.addEventListener('change', () => {
             state.ntfyTopic = ntfyTopicInput.value.trim();
             saveState();
@@ -1128,7 +1133,17 @@
             }
         });
 
-        testPushBtn.addEventListener('click', () => {
+        openTestUrlBtn.addEventListener('click', () => {
+            const topic = ntfyTopicInput.value.trim();
+            if (!topic) {
+                spawnBubble("Enter a topic name first! ✍️", 'bg-amber-100 text-amber-900 border-white');
+                return;
+            }
+            const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?message=${encodeURIComponent("Direct link test from Dad's Swear Jar!")}`;
+            window.open(url, '_blank');
+        });
+
+        testPushBtn.addEventListener('click', async () => {
             const topic = ntfyTopicInput.value.trim();
             if (!topic) {
                 spawnBubble("Enter a topic name first! ✍️", 'bg-amber-100 text-amber-900 border-white');
@@ -1136,8 +1151,7 @@
             }
             state.ntfyTopic = topic;
             saveState();
-            sendNtfyPush("Test alert! Your Dad's Swear Jar push notifications are working! 🎉");
-            spawnBubble("Test ping sent! 🚀", 'bg-sky-100 text-sky-900 border-white');
+            await sendNtfyPush("Test alert! Your Dad's Swear Jar push notifications are working! 🎉", true);
         });
 
         // Responsive Canvas Resize
