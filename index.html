@@ -226,8 +226,6 @@
                     </button>
                 </div>
 
-                <!-- Closed-App Android Push (ntfy.sh) -->
-                <div class="flex flex-col gap-1.5 pt-2 border-t-2 border-dashed border-sky-100">
                 <!-- Closed-App Android Push (Telegram Bot) -->
                 <div class="flex flex-col gap-1.5 pt-2 border-t-2 border-dashed border-sky-100">
                     <div class="flex items-center justify-between gap-2">
@@ -940,6 +938,8 @@
                 canNotify
                     ? 'bg-sky-100 border-sky-400 text-sky-800'
                     : 'bg-slate-100 border-slate-300 text-slate-500'
+            }`;
+
             // Sync Telegram inputs when not actively typing
             if (document.activeElement !== tgBotTokenInput) {
                 tgBotTokenInput.value = state.tgBotToken || '';
@@ -1140,36 +1140,6 @@
                 localStorage.setItem('dsj_notifyEnabled', 'false');
             }
             updateUI();
-        });
-
-        // ntfy.sh Topic Input & Test Buttons
-        ntfyTopicInput.addEventListener('change', () => {
-            state.ntfyTopic = ntfyTopicInput.value.trim();
-            saveState();
-            if (state.ntfyTopic) {
-                spawnBubble("Push topic saved! 📲", 'bg-emerald-200 text-emerald-900 border-white');
-            }
-        });
-
-        openTestUrlBtn.addEventListener('click', () => {
-            const topic = ntfyTopicInput.value.trim();
-            if (!topic) {
-                spawnBubble("Enter a topic name first! ✍️", 'bg-amber-100 text-amber-900 border-white');
-                return;
-            }
-            const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?message=${encodeURIComponent("Direct link test from Dad's Swear Jar!")}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
-        });
-
-        testPushBtn.addEventListener('click', async () => {
-            const topic = ntfyTopicInput.value.trim();
-            if (!topic) {
-                spawnBubble("Enter a topic name first! ✍️", 'bg-amber-100 text-amber-900 border-white');
-                return;
-            }
-            state.ntfyTopic = topic;
-            saveState();
-            await sendNtfyPush("Test alert! Your Dad's Swear Jar push notifications are working! 🎉", true);
         });
 
         // Responsive Canvas Resize
