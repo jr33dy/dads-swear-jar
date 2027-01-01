@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#38BDF8">
+    <meta name="theme-color" content="#38BDF8">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
     
     <style>
@@ -213,6 +213,28 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Coin Alert Notifications Toggle -->
+                <div class="flex items-center justify-between gap-3 pt-2 border-t-2 border-dashed border-sky-100">
+                    <div class="flex flex-col">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Coin Alerts</span>
+                        <span class="text-[11px] font-bold text-slate-400">Notify when someone adds a coin</span>
+                    </div>
+                    <button id="notifyToggleBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-sm border-2 transition cursor-pointer">
+                        <span id="notifyIcon">🔕</span>
+                        <span id="notifyText">OFF</span>
+                    </button>
+                </div>
+
+                <!-- Closed-App Android Push (ntfy.sh) -->
+                <div class="flex flex-col gap-1.5 pt-2 border-t-2 border-dashed border-sky-100">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Android Push Topic (ntfy.sh)</span>
+                        <button id="testPushBtn" class="text-[11px] font-extrabold text-sky-600 hover:text-sky-800 underline cursor-pointer">Send Test</button>
+                    </div>
+                    <input id="ntfyTopicInput" type="text" placeholder="e.g. dads-jar-secret-9482" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 font-bold text-sm text-slate-700 outline-none focus:border-sky-400">
+                    <span class="text-[10px] font-bold text-slate-400 leading-tight">Subscribe to this exact topic in the free <b>ntfy</b> Android app to get alerts even when closed!</span>
+                </div>
             </div>
         </section>
 
@@ -346,7 +368,9 @@
             coinCount: 0,
             coinValue: 0.50,
             currency: '£',
-            soundEnabled: true
+            soundEnabled: true,
+            notifyEnabled: false,
+            ntfyTopic: ''
         };
 
         const syncDot = document.getElementById('syncDot');
@@ -385,6 +409,7 @@
                     coinValue: state.coinValue,
                     currency: state.currency,
                     soundEnabled: state.soundEnabled,
+                    ntfyTopic: state.ntfyTopic,
                     updatedAt: Date.now()
                 }, { merge: true });
                 setSyncStatus('synced');
@@ -400,13 +425,13 @@
                 const firebaseConfig = typeof __firebase_config !== 'undefined'
                     ? JSON.parse(__firebase_config)
                     : {
-  apiKey: "AIzaSyCoz1J9Q40pHeoY-umMsRd0YBRgBu7j7n4",
-  authDomain: "dads-swear-jar.firebaseapp.com",
-  projectId: "dads-swear-jar",
-  storageBucket: "dads-swear-jar.firebasestorage.app",
-  messagingSenderId: "786301672727",
-  appId: "1:786301672727:web:bbb9c98577888d7de42b52"
-};
+                        apiKey: "AIzaSyCoz1J9Q40pHeoY-umMsRd0YBRgBu7j7n4",
+                        authDomain: "dads-swear-jar.firebaseapp.com",
+                        projectId: "dads-swear-jar",
+                        storageBucket: "dads-swear-jar.firebasestorage.app",
+                        messagingSenderId: "786301672727",
+                        appId: "1:786301672727:web:bbb9c98577888d7de42b52"
+                    };
 
                 if (!firebaseConfig) {
                     setSyncStatus('offline');
@@ -449,6 +474,9 @@
                         }
                         if (typeof data.soundEnabled === 'boolean') {
                             state.soundEnabled = data.soundEnabled;
+                        }
+                        if (typeof data.ntfyTopic === 'string') {
+                            state.ntfyTopic = data.ntfyTopic;
                         }
 
                         updateUI();
@@ -817,6 +845,11 @@
         const soundToggleBtn = document.getElementById('soundToggleBtn');
         const soundIcon = document.getElementById('soundIcon');
         const soundText = document.getElementById('soundText');
+        const notifyToggleBtn = document.getElementById('notifyToggleBtn');
+        const notifyIcon = document.getElementById('notifyIcon');
+        const notifyText = document.getElementById('notifyText');
+        const ntfyTopicInput = document.getElementById('ntfyTopicInput');
+        const testPushBtn = document.getElementById('testPushBtn');
         const glassJar = document.getElementById('glassJar');
         const bubbleContainer = document.getElementById('bubbleContainer');
 
@@ -889,6 +922,41 @@
                     ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
                     : 'bg-slate-100 border-slate-300 text-slate-500'
             }`;
+
+            // Update Coin Alerts Toggle
+            const canNotify = 'Notification' in window && Notification.permission === 'granted' && state.notifyEnabled;
+            notifyIcon.textContent = canNotify ? '🔔' : '🔕';
+            notifyText.textContent = canNotify ? 'ON' : 'OFF';
+            notifyToggleBtn.className = `flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-sm border-2 transition cursor-pointer ${
+                canNotify
+                    ? 'bg-sky-100 border-sky-400 text-sky-800'
+                    : 'bg-slate-100 border-slate-300 text-slate-500'
+            }`;
+
+            // Sync ntfy topic input when not actively typing
+            if (document.activeElement !== ntfyTopicInput) {
+                ntfyTopicInput.value = state.ntfyTopic || '';
+            }
+        }
+
+        // Send a true closed-app push notification via ntfy.sh
+        async function sendNtfyPush(customMessage = null) {
+            const topic = (state.ntfyTopic || '').trim();
+            if (!topic) return;
+            try {
+                const total = formatMoney(state.coinCount * state.coinValue);
+                const message = customMessage || `Someone just added a coin! Total loot is now ${total} (${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'}).`;
+                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                    method: 'POST',
+                    body: message,
+                    headers: {
+                        'Title': "Dad's Swear Jar!",
+                        'Tags': 'coin,rotating_light'
+                    }
+                });
+            } catch (e) {
+                console.warn('ntfy push failed:', e);
+            }
         }
 
         function spawnBubble(text, colorClass = 'bg-amber-300 text-slate-900 border-white') {
@@ -917,6 +985,7 @@
             addVisualCoin();
             bounceJar();
             playCoinClink();
+            sendNtfyPush();
             const phrase = SILLY_PHRASES[Math.floor(Math.random() * SILLY_PHRASES.length)];
             spawnBubble(phrase, 'bg-yellow-300 text-slate-900 border-white');
         });
@@ -1014,12 +1083,50 @@
             if (state.soundEnabled) playCoinClink();
         });
 
-        // Close modal if tapping backdrop
-        confirmModal.addEventListener('click', (e) => {
-            if (e.target === confirmModal) {
-                confirmModal.classList.add('hidden');
-                confirmModal.classList.remove('flex');
+        // Coin Alerts Notification Toggle
+        notifyToggleBtn.addEventListener('click', async () => {
+            if (!('Notification' in window)) {
+                spawnBubble("Alerts not supported 😕", 'bg-sky-100 text-sky-900 border-white');
+                return;
             }
+            if (Notification.permission === 'denied') {
+                spawnBubble("Blocked in browser settings 🔕", 'bg-amber-100 text-amber-900 border-white');
+                return;
+            }
+            if (state.notifyEnabled && Notification.permission === 'granted') {
+                state.notifyEnabled = false;
+                updateUI();
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+                state.notifyEnabled = true;
+                spawnBubble("Alerts turned on! 🔔", 'bg-emerald-200 text-emerald-900 border-white');
+            } else {
+                state.notifyEnabled = false;
+            }
+            updateUI();
+        });
+
+        // ntfy.sh Topic Input & Test Button
+        ntfyTopicInput.addEventListener('change', () => {
+            state.ntfyTopic = ntfyTopicInput.value.trim();
+            saveState();
+            if (state.ntfyTopic) {
+                spawnBubble("Push topic saved! 📲", 'bg-emerald-200 text-emerald-900 border-white');
+            }
+        });
+
+        testPushBtn.addEventListener('click', () => {
+            const topic = ntfyTopicInput.value.trim();
+            if (!topic) {
+                spawnBubble("Enter a topic name first! ✍️", 'bg-amber-100 text-amber-900 border-white');
+                return;
+            }
+            state.ntfyTopic = topic;
+            saveState();
+            sendNtfyPush("Test alert! Your Dad's Swear Jar push notifications are working! 🎉");
+            spawnBubble("Test ping sent! 🚀", 'bg-sky-100 text-sky-900 border-white');
         });
 
         // Responsive Canvas Resize
