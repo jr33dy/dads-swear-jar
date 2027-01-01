@@ -940,7 +940,7 @@
         }
 
         // Send a true closed-app push notification via ntfy.sh
-        async function sendNtfyPush(customMessage = null) {
+        function sendNtfyPush(customMessage = null) {
             const topic = (state.ntfyTopic || '').trim();
             if (!topic) return;
             try {
@@ -948,13 +948,10 @@
                 const message = customMessage || `Someone just added a coin! Total loot is now ${total} (${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'}).`;
                 const title = encodeURIComponent("Dad's Swear Jar!");
                 const encodedMsg = encodeURIComponent(message);
-                // ntfy.sh supports simple GET publishing with zero CORS preflight
-                const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?title=${title}&message=${encodedMsg}&tags=coin,rotating_light`;
-                const res = await fetch(url, { method: 'GET' });
-                if (!res.ok) {
-                    console.warn('ntfy returned status:', res.status);
-                    spawnBubble(`Push error ${res.status}`, 'bg-amber-100 text-amber-900 border-white');
-                }
+                const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?title=${title}&message=${encodedMsg}&tags=coin,rotating_light&_=${Date.now()}`;
+                // Using an Image GET request completely bypasses browser CORS restrictions
+                const img = new Image();
+                img.src = url;
             } catch (e) {
                 console.warn('ntfy push failed:', e);
                 spawnBubble("Push blocked!", 'bg-amber-100 text-amber-900 border-white');
