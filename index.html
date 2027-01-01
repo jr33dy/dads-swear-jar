@@ -228,15 +228,15 @@
 
                 <!-- Closed-App Android Push (ntfy.sh) -->
                 <div class="flex flex-col gap-1.5 pt-2 border-t-2 border-dashed border-sky-100">
+                <!-- Closed-App Android Push (Telegram Bot) -->
+                <div class="flex flex-col gap-1.5 pt-2 border-t-2 border-dashed border-sky-100">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Android Push Topic (ntfy.sh)</span>
-                        <div class="flex items-center gap-2">
-                            <button id="openTestUrlBtn" class="text-[11px] font-extrabold text-emerald-600 hover:text-emerald-800 underline cursor-pointer">Direct Link</button>
-                            <button id="testPushBtn" class="text-[11px] font-extrabold text-sky-600 hover:text-sky-800 underline cursor-pointer">Send Test</button>
-                        </div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Telegram Push Alerts</span>
+                        <button id="testPushBtn" class="text-[11px] font-extrabold text-sky-600 hover:text-sky-800 underline cursor-pointer">Send Test</button>
                     </div>
-                    <input id="ntfyTopicInput" type="text" placeholder="e.g. dads-jar-secret-9482" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 font-bold text-sm text-slate-700 outline-none focus:border-sky-400">
-                    <span class="text-[10px] font-bold text-slate-400 leading-tight">Subscribe to this exact topic in the free <b>ntfy</b> Android app to get alerts even when closed!</span>
+                    <input id="tgBotTokenInput" type="text" placeholder="Bot Token (e.g. 123456:ABCdef...)" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 font-bold text-xs text-slate-700 outline-none focus:border-sky-400">
+                    <input id="tgChatIdInput" type="text" placeholder="Chat ID (e.g. 123456789)" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-2 font-bold text-xs text-slate-700 outline-none focus:border-sky-400">
+                    <span class="text-[10px] font-bold text-slate-400 leading-tight">Message <b>@BotFather</b> on Telegram to get a free Bot Token, then add your Chat ID.</span>
                 </div>
             </div>
         </section>
@@ -373,7 +373,8 @@
             currency: '£',
             soundEnabled: true,
             notifyEnabled: localStorage.getItem('dsj_notifyEnabled') === 'true',
-            ntfyTopic: ''
+            tgBotToken: '',
+            tgChatId: ''
         };
 
         const syncDot = document.getElementById('syncDot');
@@ -412,7 +413,8 @@
                     coinValue: state.coinValue,
                     currency: state.currency,
                     soundEnabled: state.soundEnabled,
-                    ntfyTopic: state.ntfyTopic,
+                    tgBotToken: state.tgBotToken,
+                    tgChatId: state.tgChatId,
                     updatedAt: Date.now()
                 }, { merge: true });
                 setSyncStatus('synced');
@@ -478,8 +480,11 @@
                         if (typeof data.soundEnabled === 'boolean') {
                             state.soundEnabled = data.soundEnabled;
                         }
-                        if (typeof data.ntfyTopic === 'string') {
-                            state.ntfyTopic = data.ntfyTopic;
+                        if (typeof data.tgBotToken === 'string') {
+                            state.tgBotToken = data.tgBotToken;
+                        }
+                        if (typeof data.tgChatId === 'string') {
+                            state.tgChatId = data.tgChatId;
                         }
 
                         updateUI();
@@ -851,9 +856,9 @@
         const notifyToggleBtn = document.getElementById('notifyToggleBtn');
         const notifyIcon = document.getElementById('notifyIcon');
         const notifyText = document.getElementById('notifyText');
-        const ntfyTopicInput = document.getElementById('ntfyTopicInput');
+        const tgBotTokenInput = document.getElementById('tgBotTokenInput');
+        const tgChatIdInput = document.getElementById('tgChatIdInput');
         const testPushBtn = document.getElementById('testPushBtn');
-        const openTestUrlBtn = document.getElementById('openTestUrlBtn');
         const glassJar = document.getElementById('glassJar');
         const bubbleContainer = document.getElementById('bubbleContainer');
 
@@ -935,37 +940,37 @@
                 canNotify
                     ? 'bg-sky-100 border-sky-400 text-sky-800'
                     : 'bg-slate-100 border-slate-300 text-slate-500'
-            }`;
-
-            // Sync ntfy topic input when not actively typing
-            if (document.activeElement !== ntfyTopicInput) {
-                ntfyTopicInput.value = state.ntfyTopic || '';
+            // Sync Telegram inputs when not actively typing
+            if (document.activeElement !== tgBotTokenInput) {
+                tgBotTokenInput.value = state.tgBotToken || '';
+            }
+            if (document.activeElement !== tgChatIdInput) {
+                tgChatIdInput.value = state.tgChatId || '';
             }
         }
 
-        // Send a true closed-app push notification via ntfy.sh using a hidden iframe
-        // (bypasses fetch/CORS blocks and hides the referrer)
-        async function sendNtfyPush(customMessage = null, isTest = false) {
-            const topic = (state.ntfyTopic || '').trim();
-            if (!topic) return false;
+        // Send a reliable closed-app push notification via Telegram Bot API
+        async function sendTelegramPush(customMessage = null, isTest = false) {
+            const token = (state.tgBotToken || '').trim();
+            const chatId = (state.tgChatId || '').trim();
+            if (!token || !chatId) return false;
             try {
                 const total = formatMoney(state.coinCount * state.coinValue);
                 const message = customMessage || `Someone just added a coin! Total loot is now ${total} (${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'}).`;
-                const text = "Dad's Swear Jar: " + message;
-                const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?message=${encodeURIComponent(text)}`;
+                const text = `🪙 Dad's Swear Jar\n${message}`;
+                const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage?chat_id=${encodeURIComponent(chatId)}&text=${encodeURIComponent(text)}`;
 
-                const iframe = document.createElement('iframe');
-                iframe.style.display = 'none';
-                iframe.referrerPolicy = 'no-referrer';
-                iframe.src = url;
-                document.body.appendChild(iframe);
-                setTimeout(() => iframe.remove(), 4000);
-
-                if (isTest) spawnBubble('Sent! 🚀', 'bg-emerald-200 text-emerald-900 border-white');
-                return true;
+                const res = await fetch(url);
+                if (res.ok) {
+                    if (isTest) spawnBubble('Sent! 🚀', 'bg-emerald-200 text-emerald-900 border-white');
+                    return true;
+                } else {
+                    if (isTest) spawnBubble(`Telegram err ${res.status}`, 'bg-amber-100 text-amber-900 border-white');
+                    return false;
+                }
             } catch (e) {
-                console.warn('ntfy push failed:', e);
-                spawnBubble('Err: ' + (e.message || 'blocked'), 'bg-amber-100 text-amber-900 border-white');
+                console.warn('Telegram push failed:', e);
+                if (isTest) spawnBubble('Err: ' + (e.message || 'blocked'), 'bg-amber-100 text-amber-900 border-white');
                 return false;
             }
         }
@@ -996,23 +1001,38 @@
             addVisualCoin();
             bounceJar();
             playCoinClink();
-            sendNtfyPush();
+            sendTelegramPush();
             const phrase = SILLY_PHRASES[Math.floor(Math.random() * SILLY_PHRASES.length)];
             spawnBubble(phrase, 'bg-yellow-300 text-slate-900 border-white');
         });
+        // Telegram Bot Token & Chat ID Inputs & Test Button
+        tgBotTokenInput.addEventListener('change', () => {
+            state.tgBotToken = tgBotTokenInput.value.trim();
+            saveState();
+            if (state.tgBotToken) {
+                spawnBubble("Bot token saved! 🤖", 'bg-emerald-200 text-emerald-900 border-white');
+            }
+        });
 
-        document.getElementById('removeCoinBtn').addEventListener('click', () => {
-            if (state.coinCount <= 0) {
-                spawnBubble("Jar's empty! 🫙", 'bg-sky-100 text-sky-900 border-white');
+        tgChatIdInput.addEventListener('change', () => {
+            state.tgChatId = tgChatIdInput.value.trim();
+            saveState();
+            if (state.tgChatId) {
+                spawnBubble("Chat ID saved! 📲", 'bg-emerald-200 text-emerald-900 border-white');
+            }
+        });
+
+        testPushBtn.addEventListener('click', async () => {
+            const token = tgBotTokenInput.value.trim();
+            const chatId = tgChatIdInput.value.trim();
+            if (!token || !chatId) {
+                spawnBubble("Enter Token & Chat ID! ✍️", 'bg-amber-100 text-amber-900 border-white');
                 return;
             }
-            state.coinCount--;
+            state.tgBotToken = token;
+            state.tgChatId = chatId;
             saveState();
-            updateUI();
-            removeVisualCoin();
-            bounceJar();
-            playPopSound();
-            spawnBubble("Good job, Dad! 👍", 'bg-emerald-200 text-emerald-900 border-white');
+            await sendTelegramPush("Test alert! Your Dad's Swear Jar Telegram notifications are working! 🎉", true);
         });
 
         // Empty Jar Modal Logic
