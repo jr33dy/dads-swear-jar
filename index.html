@@ -946,17 +946,15 @@
             try {
                 const total = formatMoney(state.coinCount * state.coinValue);
                 const message = customMessage || `Someone just added a coin! Total loot is now ${total} (${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'}).`;
-                const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    body: `Dad's Swear Jar: ${message}`
+                const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?message=${encodeURIComponent("Dad's Swear Jar: " + message)}`;
+                await fetch(url, {
+                    method: 'GET',
+                    mode: 'no-cors',
+                    referrerPolicy: 'no-referrer'
                 });
-                if (!res.ok) {
-                    spawnBubble(`Push HTTP ${res.status}`, 'bg-red-100 text-red-900 border-white');
-                }
             } catch (e) {
                 console.warn('ntfy push failed:', e);
-                spawnBubble(`Err: ${e.message || 'Blocked'}`, 'bg-amber-100 text-amber-900 border-white');
+                spawnBubble('Check ad-blocker / shields! 🛡️', 'bg-amber-100 text-amber-900 border-white');
             }
         }
 
