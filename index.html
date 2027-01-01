@@ -949,10 +949,13 @@
                 const title = encodeURIComponent("Dad's Swear Jar!");
                 await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}?title=${title}&tags=coin,rotating_light`, {
                     method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
                     body: message
                 });
             } catch (e) {
                 console.warn('ntfy push failed:', e);
+                spawnBubble("Push failed — check console", 'bg-amber-100 text-amber-900 border-white');
             }
         }
 
