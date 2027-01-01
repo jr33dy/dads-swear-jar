@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dad's Swear Jar!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito for a playful, rounded look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Fonts & Base Vibe */
+        body {
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Cheerful Animated Sunburst Sky Background */
+        .sky-bg {
+            background-color: #BAE6FD;
+            background-image: 
+                radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 55%),
+                repeating-conic-gradient(
+                    from 0deg at 50% 42%,
+                    rgba(255, 255, 255, 0.25) 0deg 15deg,
+                    transparent 15deg 30deg
+                );
+            background-attachment: fixed;
+        }
+
+        /* Chunky 3D Pressable Buttons */
+        .btn-chunky {
+            transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease;
+        }
+        .btn-chunky:active {
+            transform: translateY(6px);
+        }
+        .btn-green {
+            background: linear-gradient(180deg, #4ADE80 0%, #22C55E 100%);
+            box-shadow: 0 8px 0 #15803D, 0 14px 20px rgba(21, 128, 61, 0.3);
+        }
+        .btn-green:active {
+            box-shadow: 0 2px 0 #15803D, 0 4px 8px rgba(21, 128, 61, 0.3);
+        }
+        .btn-amber {
+            background: linear-gradient(180deg, #FBBF24 0%, #F59E0B 100%);
+            box-shadow: 0 6px 0 #B45309, 0 10px 15px rgba(180, 83, 9, 0.25);
+        }
+        .btn-amber:active {
+            box-shadow: 0 1px 0 #B45309, 0 3px 6px rgba(180, 83, 9, 0.25);
+        }
+        .btn-red {
+            background: linear-gradient(180deg, #F87171 0%, #EF4444 100%);
+            box-shadow: 0 4px 0 #B91C1C;
+        }
+        .btn-red:active {
+            box-shadow: 0 1px 0 #B91C1C;
+        }
+        .btn-blue {
+            background: linear-gradient(180deg, #60A5FA 0%, #3B82F6 100%);
+            box-shadow: 0 5px 0 #1D4ED8;
+        }
+        .btn-blue:active {
+            box-shadow: 0 1px 0 #1D4ED8;
+        }
+
+        /* Floating Reaction Speech Bubble */
+        @keyframes floatPop {
+            0% { transform: translate(-50%, 0) scale(0.4) rotate(-8deg); opacity: 0; }
+            20% { transform: translate(-50%, -25px) scale(1.15) rotate(4deg); opacity: 1; }
+            80% { transform: translate(-50%, -65px) scale(1) rotate(-3deg); opacity: 1; }
+            100% { transform: translate(-50%, -95px) scale(0.8) rotate(0deg); opacity: 0; }
+        }
+        .bubble-animate {
+            animation: floatPop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+
+        /* Jar Shake on Coin Drop or Empty */
+        @keyframes jarBounce {
+            0%, 100% { transform: translateY(0) scale(1, 1); }
+            30% { transform: translateY(5px) scale(1.03, 0.97); }
+            60% { transform: translateY(-2px) scale(0.99, 1.01); }
+        }
+        .jar-bounce {
+            animation: jarBounce 0.3s ease-out;
+        }
+
+        /* Cute Taped Paper Label */
+        .jar-label {
+            background: #FEF9C3;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12), inset 0 0 0 2px #FDE047;
+            transform: rotate(-1.5deg);
+        }
+        .tape-strip {
+            background: rgba(255, 255, 255, 0.65);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Floating Clouds */
+        @keyframes drift {
+            0% { transform: translateX(-10px); }
+            50% { transform: translateX(15px); }
+            100% { transform: translateX(-10px); }
+        }
+        .cloud-1 { animation: drift 9s ease-in-out infinite; }
+        .cloud-2 { animation: drift 12s ease-in-out infinite reverse; }
+
+        /* Smooth Settings Drawer */
+        .settings-card {
+            transition: max-height 0.35s ease, opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="sky-bg min-h-screen flex flex-col items-center justify-start py-4 px-3 sm:py-6 sm:px-6 text-slate-800 relative">
+
+    <!-- Decorative Floating Clouds -->
+    <svg class="cloud-1 fixed top-6 left-4 sm:left-12 w-24 sm:w-36 text-white/80 pointer-events-none -z-10" viewBox="0 0 100 50" fill="currentColor">
+        <path d="M25,40 L75,40 C86,40 95,32 95,22 C95,12 86,5 76,5 C74,5 72,5 70,6 C66,-1 56,-2 48,3 C43,-1 35,0 31,5 C29,4 27,4 25,4 C13,4 4,12 4,22 C4,32 13,40 25,40 Z"/>
+    </svg>
+    <svg class="cloud-2 fixed top-20 right-4 sm:right-16 w-20 sm:w-32 text-white/70 pointer-events-none -z-10" viewBox="0 0 100 50" fill="currentColor">
+        <path d="M25,40 L75,40 C86,40 95,32 95,22 C95,12 86,5 76,5 C74,5 72,5 70,6 C66,-1 56,-2 48,3 C43,-1 35,0 31,5 C29,4 27,4 25,4 C13,4 4,12 4,22 C4,32 13,40 25,40 Z"/>
+    </svg>
+
+    <!-- Main App Container -->
+    <div class="w-full max-w-md flex flex-col items-center gap-4">
+
+        <!-- Header Bar with Title & Settings Button -->
+        <header class="w-full flex items-center justify-between gap-2">
+            <div class="flex flex-col">
+                <h1 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight drop-shadow-sm flex items-center gap-2">
+                    <span>Dad's Swear Jar</span>
+                    <span class="text-2xl sm:text-3xl animate-bounce" style="animation-duration: 2.2s;">🪙</span>
+                </h1>
+                <div class="flex items-center gap-2 -mt-0.5 flex-wrap">
+                    <p class="text-xs sm:text-sm font-bold text-sky-900/75">Catch Dad slipping up & save the loot!</p>
+                    <!-- Subtle Live Sync Status Indicator -->
+                    <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/80 text-slate-600 border border-sky-200 shadow-xs transition-colors">
+                        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="syncLabel">Connecting...</span>
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Settings Toggle Button -->
+            <button id="settingsToggleBtn" aria-label="Open Settings" class="btn-chunky btn-blue text-white p-3 rounded-2xl border-2 border-white/60 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Collapsible Settings Panel -->
+        <section id="settingsPanel" class="w-full hidden">
+            <div class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-5 border-4 border-sky-200 shadow-xl flex flex-col gap-4">
+                <div class="flex items-center justify-between border-b-2 border-dashed border-sky-100 pb-2">
+                    <h2 class="font-display text-lg font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>⚙️</span> Jar Settings
+                    </h2>
+                    <button id="closeSettingsBtn" class="text-slate-400 hover:text-slate-700 font-black text-lg px-2 py-0.5 rounded-lg hover:bg-slate-100">✕</button>
+                </div>
+
+                <!-- Coin Value Presets -->
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                        How much is 1 coin worth?
+                    </label>
+                    <div id="presetButtons" class="grid grid-cols-5 gap-1.5 mb-2.5">
+                        <button data-value="0.10" class="preset-btn py-2 px-1 rounded-xl font-bold text-sm border-2 border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 transition">10p</button>
+                        <button data-value="0.20" class="preset-btn py-2 px-1 rounded-xl font-bold text-sm border-2 border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 transition">20p</button>
+                        <button data-value="0.50" class="preset-btn py-2 px-1 rounded-xl font-bold text-sm border-2 border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 transition">50p</button>
+                        <button data-value="1.00" class="preset-btn py-2 px-1 rounded-xl font-bold text-sm border-2 border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 transition">£1</button>
+                        <button data-value="2.00" class="preset-btn py-2 px-1 rounded-xl font-bold text-sm border-2 border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 transition">£2</button>
+                    </div>
+                    <!-- Custom Amount Input -->
+                    <div class="flex items-center gap-2 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3 py-2 focus-within:border-sky-400">
+                        <span class="text-slate-400 font-bold text-sm">Custom:</span>
+                        <span id="customCurrencyLabel" class="font-display font-bold text-slate-700 text-lg">£</span>
+                        <input id="customValueInput" type="number" step="0.01" min="0.01" max="100" placeholder="0.50" class="w-full bg-transparent font-display font-bold text-lg text-slate-800 outline-none">
+                    </div>
+                </div>
+
+                <!-- Currency & Sound Row -->
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <!-- Currency Selector -->
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Currency</span>
+                        <div class="flex gap-1.5">
+                            <button data-currency="£" class="currency-btn w-10 h-10 rounded-xl font-display font-bold text-lg border-2 transition">£</button>
+                            <button data-currency="$" class="currency-btn w-10 h-10 rounded-xl font-display font-bold text-lg border-2 transition">$</button>
+                            <button data-currency="€" class="currency-btn w-10 h-10 rounded-xl font-display font-bold text-lg border-2 transition">€</button>
+                        </div>
+                    </div>
+
+                    <!-- Sound Toggle -->
+                    <div class="flex flex-col gap-1 items-end">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Sound Effects</span>
+                        <button id="soundToggleBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-sm border-2 transition">
+                            <span id="soundIcon">🔊</span>
+                            <span id="soundText">ON</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Scoreboard Card -->
+        <div class="w-full bg-white/90 backdrop-blur-sm rounded-3xl px-5 py-3.5 border-4 border-white shadow-lg flex items-center justify-between">
+            <div class="flex flex-col">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Total Loot</span>
+                <div id="totalMoneyDisplay" class="font-display text-4xl sm:text-5xl font-bold text-emerald-600 leading-none tracking-tight mt-0.5">
+                    £0.00
+                </div>
+            </div>
+            <div class="flex flex-col items-end gap-1">
+                <div class="bg-amber-100 border-2 border-amber-300 text-amber-900 font-display font-bold px-3.5 py-1 rounded-full text-base sm:text-lg shadow-inner">
+                    <span id="coinCountDisplay">0</span> <span id="coinWordDisplay">coins</span>
+                </div>
+                <span id="perCoinBadge" class="text-xs font-bold text-slate-500">50p per coin</span>
+            </div>
+        </div>
+
+        <!-- THE VISUAL GLASS JAR -->
+        <div id="jarWrapper" class="relative w-full flex flex-col items-center justify-center my-1 pt-6">
+            
+            <!-- Reaction Speech Bubbles Container -->
+            <div id="bubbleContainer" class="absolute inset-0 pointer-events-none z-30 overflow-visible"></div>
+
+            <!-- Metallic Shiny Lid -->
+            <div class="relative z-20 flex flex-col items-center -mb-2.5">
+                <!-- Lid Top Knob / Rim -->
+                <div class="w-40 sm:w-44 h-7 rounded-t-xl border-4 border-amber-600 shadow-md relative overflow-hidden"
+                     style="background: linear-gradient(90deg, #F59E0B 0%, #FDE68A 28%, #FBBF24 55%, #D97706 100%);">
+                    <!-- Metallic Highlight -->
+                    <div class="absolute top-1 left-4 right-4 h-1.5 bg-white/50 rounded-full"></div>
+                    <!-- Lid Ribbing Lines -->
+                    <div class="flex justify-around items-center h-full px-3 opacity-30">
+                        <div class="w-1 h-full bg-amber-900"></div>
+                        <div class="w-1 h-full bg-amber-900"></div>
+                        <div class="w-1 h-full bg-amber-900"></div>
+                        <div class="w-1 h-full bg-amber-900"></div>
+                        <div class="w-1 h-full bg-amber-900"></div>
+                        <div class="w-1 h-full bg-amber-900"></div>
+                    </div>
+                </div>
+                <!-- Lid Bottom Lip -->
+                <div class="w-44 sm:w-48 h-3.5 rounded-full border-4 border-amber-700 bg-amber-500 shadow-sm"></div>
+            </div>
+
+            <!-- Glass Jar Body -->
+            <div id="glassJar" class="relative w-64 sm:w-72 h-72 sm:h-80 rounded-t-[2.2rem] rounded-b-[3rem] border-[6px] border-white/95 overflow-hidden shadow-2xl flex items-end justify-center"
+                 style="background: linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(224,242,254,0.28) 50%, rgba(186,230,253,0.45) 100%); box-shadow: inset 0 -18px 25px rgba(255,255,255,0.6), inset 10px 0 20px rgba(255,255,255,0.5), 0 18px 30px rgba(12, 74, 110, 0.18);">
+                
+                <!-- Physics Coin Canvas inside the Jar -->
+                <canvas id="coinCanvas" class="w-full h-full block relative z-10"></canvas>
+
+                <!-- Glass Reflections / Gloss Highlights -->
+                <div class="absolute top-5 left-3.5 w-4 h-44 rounded-full bg-white/55 pointer-events-none z-20 -rotate-1"></div>
+                <div class="absolute top-10 left-9 w-1.5 h-24 rounded-full bg-white/40 pointer-events-none z-20"></div>
+                <div class="absolute top-8 right-4 w-2.5 h-32 rounded-full bg-white/30 pointer-events-none z-20"></div>
+
+                <!-- Cute Taped-On Paper Label -->
+                <div class="jar-label absolute top-1/2 -translate-y-1/2 z-20 px-5 py-2.5 rounded-lg pointer-events-none flex flex-col items-center">
+                    <!-- Little Translucent Tape Strips -->
+                    <div class="tape-strip w-10 h-3.5 absolute -top-2.5 -left-2 -rotate-12 rounded-sm"></div>
+                    <div class="tape-strip w-10 h-3.5 absolute -top-2.5 -right-2 rotate-12 rounded-sm"></div>
+                    
+                    <span class="font-display text-lg sm:text-xl font-bold text-slate-800 leading-tight text-center tracking-wide">
+                        Dad's<br>Swear Jar
+                    </span>
+                    <div class="w-12 h-0.5 bg-amber-300 rounded-full mt-1"></div>
+                </div>
+            </div>
+
+            <!-- Soft Ground Shadow under the Jar -->
+            <div class="w-56 sm:w-64 h-5 bg-sky-900/15 rounded-[100%] -mt-2 blur-sm -z-10"></div>
+        </div>
+
+        <!-- Big Kid-Friendly Action Controls -->
+        <div class="w-full flex flex-col gap-3 mt-1">
+            <!-- HUGE Primary Button: Add a Coin -->
+            <button id="addCoinBtn" class="btn-chunky btn-green w-full py-4 sm:py-5 rounded-3xl border-4 border-white text-white font-display text-2xl sm:text-3xl font-bold tracking-wide flex items-center justify-center gap-3 cursor-pointer">
+                <span class="text-3xl sm:text-4xl drop-shadow-sm">➕</span>
+                <span>Add a Coin!</span>
+            </button>
+
+            <!-- Secondary Row: Take One Out & Empty Jar -->
+            <div class="grid grid-cols-5 gap-3">
+                <button id="removeCoinBtn" class="btn-chunky btn-amber col-span-3 py-3.5 px-3 rounded-2xl border-4 border-white text-white font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <span>↩️</span>
+                    <span>Take One Out</span>
+                </button>
+                <button id="emptyJarBtn" class="btn-chunky btn-red col-span-2 py-3.5 px-2 rounded-2xl border-4 border-white text-white font-display text-base sm:text-lg font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🗑️</span>
+                    <span>Empty Jar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tiny Footer Note -->
+        <p class="text-xs font-bold text-sky-900/50 mt-1 mb-4 text-center">
+            Synced live across family devices!
+        </p>
+    </div>
+
+    <!-- Custom Confirmation Modal (No browser alert/confirm!) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full border-4 border-sky-200 shadow-2xl flex flex-col items-center text-center gap-4">
+            <div class="text-5xl">🫙</div>
+            <h2 class="font-display text-2xl font-bold text-slate-800">Empty the Jar?</h2>
+            <p id="modalSummaryText" class="text-sm font-bold text-slate-600">
+                Really empty all coins from the jar?
+            </p>
+            <div class="w-full grid grid-cols-2 gap-3 mt-1">
+                <button id="cancelEmptyBtn" class="btn-chunky py-3 px-4 rounded-2xl border-2 border-slate-200 bg-slate-100 text-slate-700 font-display font-bold text-base cursor-pointer hover:bg-slate-200">
+                    Cancel
+                </button>
+                <button id="confirmEmptyBtn" class="btn-chunky btn-red py-3 px-4 rounded-2xl border-2 border-white text-white font-display font-bold text-base cursor-pointer">
+                    Empty It!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /* =========================================================
+           1. STATE & FIREBASE REAL-TIME SYNC
+           ========================================================= */
+        const state = {
+            coinCount: 0,
+            coinValue: 0.50,
+            currency: '£',
+            soundEnabled: true
+        };
+
+        const syncDot = document.getElementById('syncDot');
+        const syncLabel = document.getElementById('syncLabel');
+        const syncBadge = document.getElementById('syncBadge');
+
+        let db = null;
+        let auth = null;
+        let jarDocRef = null;
+        let currentUser = null;
+        let hasInitialSync = false;
+
+        function setSyncStatus(status) {
+            if (!syncDot || !syncLabel || !syncBadge) return;
+            if (status === 'synced') {
+                syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                syncLabel.textContent = 'Synced';
+                syncBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50/95 text-emerald-700 border border-emerald-200 shadow-xs transition-colors';
+            } else if (status === 'connecting') {
+                syncDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                syncLabel.textContent = 'Syncing...';
+                syncBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50/95 text-amber-700 border border-amber-200 shadow-xs transition-colors';
+            } else {
+                syncDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                syncLabel.textContent = 'Offline';
+                syncBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/80 text-slate-600 border border-slate-200 shadow-xs transition-colors';
+            }
+        }
+
+        async function saveState() {
+            if (!jarDocRef || !currentUser) return;
+            try {
+                setSyncStatus('connecting');
+                await setDoc(jarDocRef, {
+                    coinCount: state.coinCount,
+                    coinValue: state.coinValue,
+                    currency: state.currency,
+                    soundEnabled: state.soundEnabled,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                setSyncStatus('synced');
+            } catch (err) {
+                console.warn('Could not sync jar data:', err);
+                setSyncStatus('offline');
+            }
+        }
+
+        async function initFirebaseSync() {
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'dads-swear-jar';
+                const firebaseConfig = typeof __firebase_config !== 'undefined'
+                    ? JSON.parse(__firebase_config)
+                    : {
+  apiKey: "AIzaSyCoz1J9Q40pHeoY-umMsRd0YBRgBu7j7n4",
+  authDomain: "dads-swear-jar.firebaseapp.com",
+  projectId: "dads-swear-jar",
+  storageBucket: "dads-swear-jar.firebasestorage.app",
+  messagingSenderId: "786301672727",
+  appId: "1:786301672727:web:bbb9c98577888d7de42b52"
+};
+
+                if (!firebaseConfig) {
+                    setSyncStatus('offline');
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authenticate BEFORE setting up any Firestore listeners (Rule 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    setSyncStatus('offline');
+                    return;
+                }
+
+                // Shared public path so multiple phones/tablets see the same jar (Rule 1)
+                jarDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'jarState', 'sharedJar');
+
+                onSnapshot(jarDocRef, (snapshot) => {
+                    setSyncStatus('synced');
+                    if (snapshot.exists()) {
+                        const data = snapshot.data();
+                        const prevCount = state.coinCount;
+
+                        if (typeof data.coinCount === 'number' && data.coinCount >= 0) {
+                            state.coinCount = Math.floor(data.coinCount);
+                        }
+                        if (typeof data.coinValue === 'number' && data.coinValue > 0) {
+                            state.coinValue = data.coinValue;
+                        }
+                        if (['£', '$', '€'].includes(data.currency)) {
+                            state.currency = data.currency;
+                        }
+                        if (typeof data.soundEnabled === 'boolean') {
+                            state.soundEnabled = data.soundEnabled;
+                        }
+
+                        updateUI();
+
+                        if (!hasInitialSync) {
+                            syncCoinsOnLoad();
+                            hasInitialSync = true;
+                        } else if (state.coinCount > prevCount) {
+                            const diff = Math.min(state.coinCount - prevCount, 5);
+                            for (let i = 0; i < diff; i++) addVisualCoin();
+                            bounceJar();
+                            playCoinClink();
+                        } else if (state.coinCount < prevCount) {
+                            if (state.coinCount === 0) {
+                                emptyVisualCoins();
+                            } else {
+                                const diff = Math.min(prevCount - state.coinCount, 5);
+                                for (let i = 0; i < diff; i++) removeVisualCoin();
+                            }
+                        }
+                    } else {
+                        hasInitialSync = true;
+                        saveState();
+                    }
+                }, (error) => {
+                    console.warn('Firestore listener error:', error);
+                    setSyncStatus('offline');
+                });
+            } catch (e) {
+                console.warn('Firebase init failed:', e);
+                setSyncStatus('offline');
+            }
+        }
+
+        /* =========================================================
+           2. WEB AUDIO API SOUND EFFECTS
+           ========================================================= */
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playCoinClink() {
+            if (!state.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                // Bright double-harmonic coin "ping!"
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc1.type = 'sine';
+                osc2.type = 'triangle';
+                osc1.frequency.setValueAtTime(1180, now);
+                osc1.frequency.exponentialRampToValueAtTime(1760, now + 0.08);
+                osc2.frequency.setValueAtTime(2360, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.35);
+                osc2.stop(now + 0.35);
+            } catch (e) {
+                // Ignore audio errors silently
+            }
+        }
+
+        function playPopSound() {
+            if (!state.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(480, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } catch (e) {}
+        }
+
+        function playEmptySound() {
+            if (!state.soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                [660, 520, 440, 330].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                    gain.gain.setValueAtTime(0.12, now + i * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.14);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.07);
+                    osc.stop(now + i * 0.07 + 0.15);
+                });
+            } catch (e) {}
+        }
+
+        /* =========================================================
+           3. VISUAL COIN PHYSICS ENGINE (HTML5 Canvas)
+           ========================================================= */
+        const canvas = document.getElementById('coinCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Active coin objects rendered inside the jar
+        let coins = [];
+        // Cap visible physical coins so the canvas stays super fast & cute even at 200+ coins
+        const MAX_VISUAL_COINS = 85;
+        let canvasWidth = 260;
+        let canvasHeight = 300;
+        let coinRadius = 18;
+
+        // Coin color palettes (Gold, Copper, Silver)
+        const COIN_STYLES = [
+            { outer: '#D97706', inner: '#FBBF24', shine: '#FEF3C7', text: '#92400E' }, // Gold
+            { outer: '#B45309', inner: '#F59E0B', shine: '#FDE68A', text: '#78350F' }, // Warm Gold
+            { outer: '#64748B', inner: '#CBD5E1', shine: '#F8FAFC', text: '#334155' }, // Silver
+            { outer: '#9A3412', inner: '#EA580C', shine: '#FFEDD5', text: '#7C2D12' }  // Copper
+        ];
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvasWidth = Math.max(180, rect.width);
+            canvasHeight = Math.max(200, rect.height);
+            canvas.width = canvasWidth * dpr;
+            canvas.height = canvasHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            coinRadius = Math.max(14, Math.min(20, canvasWidth * 0.072));
+        }
+
+        function createCoin(startY = -30, instantSettled = false) {
+            const style = COIN_STYLES[Math.floor(Math.random() * COIN_STYLES.length)];
+            const padding = coinRadius + 10;
+            const x = padding + Math.random() * (canvasWidth - padding * 2);
+            const y = instantSettled
+                ? canvasHeight - coinRadius - 8 - Math.random() * Math.min(canvasHeight * 0.45, coins.length * 4)
+                : startY;
+            return {
+                x,
+                y,
+                vx: instantSettled ? 0 : (Math.random() - 0.5) * 4,
+                vy: instantSettled ? 0 : 1 + Math.random() * 2,
+                angle: Math.random() * Math.PI * 2,
+                vAngle: (Math.random() - 0.5) * 0.12,
+                style,
+                removing: false,
+                alpha: 1
+            };
+        }
+
+        function syncCoinsOnLoad() {
+            coins = [];
+            const target = Math.min(state.coinCount, MAX_VISUAL_COINS);
+            for (let i = 0; i < target; i++) {
+                coins.push(createCoin(0, true));
+            }
+        }
+
+        function addVisualCoin() {
+            if (coins.filter(c => !c.removing).length < MAX_VISUAL_COINS) {
+                coins.push(createCoin(-coinRadius - 5, false));
+            } else {
+                // If visually full, still drop a cheeky bounce coin by gently replacing the oldest settled one
+                const oldestIdx = coins.findIndex(c => !c.removing);
+                if (oldestIdx !== -1) coins.splice(oldestIdx, 1);
+                coins.push(createCoin(-coinRadius - 5, false));
+            }
+        }
+
+        function removeVisualCoin() {
+            // Find the highest non-removing coin and pop it upward out of the jar!
+            let highest = null;
+            for (let i = coins.length - 1; i >= 0; i--) {
+                if (!coins[i].removing) {
+                    if (!highest || coins[i].y < highest.y) {
+                        highest = coins[i];
+                    }
+                }
+            }
+            if (highest) {
+                highest.removing = true;
+                highest.vy = -12;
+                highest.vx = (Math.random() - 0.5) * 7;
+                highest.vAngle = (Math.random() - 0.5) * 0.4;
+            }
+        }
+
+        function emptyVisualCoins() {
+            coins.forEach(c => {
+                c.removing = true;
+                c.vy = -8 - Math.random() * 10;
+                c.vx = (Math.random() - 0.5) * 14;
+                c.vAngle = (Math.random() - 0.5) * 0.5;
+            });
+        }
+
+        function updatePhysics() {
+            const gravity = 0.55;
+            const bounce = 0.35;
+            const friction = 0.96;
+
+            for (let i = coins.length - 1; i >= 0; i--) {
+                const c = coins[i];
+
+                if (c.removing) {
+                    c.vy += 0.45;
+                    c.x += c.vx;
+                    c.y += c.vy;
+                    c.angle += c.vAngle;
+                    c.alpha -= 0.035;
+                    if (c.alpha <= 0 || c.y < -80 || c.y > canvasHeight + 60) {
+                        coins.splice(i, 1);
+                    }
+                    continue;
+                }
+
+                c.vy += gravity;
+                c.x += c.vx;
+                c.y += c.vy;
+                c.angle += c.vAngle;
+                c.vAngle *= 0.97;
+
+                // Floor collision
+                const floorY = canvasHeight - coinRadius - 6;
+                if (c.y > floorY) {
+                    c.y = floorY;
+                    c.vy *= -bounce;
+                    c.vx *= 0.85;
+                    if (Math.abs(c.vy) < 0.8) c.vy = 0;
+                }
+
+                // Side wall collisions (with slightly curved bottom feel)
+                const wallPad = coinRadius + 6;
+                if (c.x < wallPad) {
+                    c.x = wallPad;
+                    c.vx = Math.abs(c.vx) * 0.5;
+                } else if (c.x > canvasWidth - wallPad) {
+                    c.x = canvasWidth - wallPad;
+                    c.vx = -Math.abs(c.vx) * 0.5;
+                }
+            }
+
+            // Simple circle-to-circle stacking collisions (2 passes for stability)
+            const active = coins.filter(c => !c.removing);
+            const minDist = coinRadius * 1.92;
+            for (let pass = 0; pass < 2; pass++) {
+                for (let i = 0; i < active.length; i++) {
+                    for (let j = i + 1; j < active.length; j++) {
+                        const a = active[i];
+                        const b = active[j];
+                        const dx = b.x - a.x;
+                        const dy = b.y - a.y;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq < minDist * minDist && distSq > 0.001) {
+                            const dist = Math.sqrt(distSq);
+                            const overlap = (minDist - dist) * 0.5;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+
+                            a.x -= nx * overlap;
+                            a.y -= ny * overlap;
+                            b.x += nx * overlap;
+                            b.y += ny * overlap;
+
+                            // Dampen velocity on collision so piles feel chunky and calm
+                            a.vx *= friction;
+                            b.vx *= friction;
+                            if (ny > 0.4) {
+                                b.vy *= 0.6;
+                            } else if (ny < -0.4) {
+                                a.vy *= 0.6;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function drawCoins() {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            for (const c of coins) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, c.alpha);
+                ctx.translate(c.x, c.y);
+                ctx.rotate(c.angle);
+
+                // Outer rim
+                ctx.beginPath();
+                ctx.arc(0, 0, coinRadius, 0, Math.PI * 2);
+                ctx.fillStyle = c.style.outer;
+                ctx.fill();
+
+                // Inner face
+                ctx.beginPath();
+                ctx.arc(0, 0, coinRadius * 0.82, 0, Math.PI * 2);
+                ctx.fillStyle = c.style.inner;
+                ctx.fill();
+
+                // Cute shiny highlight crescent
+                ctx.beginPath();
+                ctx.arc(-coinRadius * 0.18, -coinRadius * 0.18, coinRadius * 0.55, Math.PI * 0.9, Math.PI * 1.65);
+                ctx.strokeStyle = c.style.shine;
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // Currency Symbol in the center
+                ctx.fillStyle = c.style.text;
+                ctx.font = `800 ${Math.round(coinRadius * 0.92)}px 'Fredoka', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(state.currency, 0, 1);
+
+                ctx.restore();
+            }
+        }
+
+        function animateLoop() {
+            updatePhysics();
+            drawCoins();
+            requestAnimationFrame(animateLoop);
+        }
+
+        /* =========================================================
+           4. UI RENDERING & FUN REACTIONS
+           ========================================================= */
+        const totalMoneyDisplay = document.getElementById('totalMoneyDisplay');
+        const coinCountDisplay = document.getElementById('coinCountDisplay');
+        const coinWordDisplay = document.getElementById('coinWordDisplay');
+        const perCoinBadge = document.getElementById('perCoinBadge');
+        const customValueInput = document.getElementById('customValueInput');
+        const customCurrencyLabel = document.getElementById('customCurrencyLabel');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundText = document.getElementById('soundText');
+        const glassJar = document.getElementById('glassJar');
+        const bubbleContainer = document.getElementById('bubbleContainer');
+
+        const SILLY_PHRASES = [
+            "Oops, Dad! 😅",
+            "Busted! 🚨",
+            "Caught ya! 👀",
+            "Ka-ching! 🪙",
+            "Whoa there! 🤭",
+            "Cha-ching! ✨",
+            "Ear-muffs! 🙈",
+            "Thanks, Dad! 😎"
+        ];
+
+        function formatMoney(amount) {
+            return `${state.currency}${amount.toFixed(2)}`;
+        }
+
+        function formatCoinValueShort(val) {
+            if (val < 1 && state.currency === '£') {
+                return `${Math.round(val * 100)}p`;
+            }
+            if (val < 1 && (state.currency === '$' || state.currency === '€')) {
+                return `${Math.round(val * 100)}¢`;
+            }
+            return Number.isInteger(val) ? `${state.currency}${val}` : `${state.currency}${val.toFixed(2)}`;
+        }
+
+        function updateUI() {
+            const total = state.coinCount * state.coinValue;
+            totalMoneyDisplay.textContent = formatMoney(total);
+            coinCountDisplay.textContent = state.coinCount;
+            coinWordDisplay.textContent = state.coinCount === 1 ? 'coin' : 'coins';
+            perCoinBadge.textContent = `${formatCoinValueShort(state.coinValue)} per coin`;
+            customCurrencyLabel.textContent = state.currency;
+
+            // Update Preset Buttons text & active highlight
+            const presets = [0.10, 0.20, 0.50, 1.00, 2.00];
+            document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+                const val = presets[idx];
+                btn.textContent = formatCoinValueShort(val);
+                const isActive = Math.abs(state.coinValue - val) < 0.001;
+                btn.className = `preset-btn py-2 px-1 rounded-xl font-bold text-sm border-2 transition cursor-pointer ${
+                    isActive
+                        ? 'bg-sky-500 border-sky-600 text-white shadow-sm scale-105'
+                        : 'bg-sky-50 border-sky-200 text-sky-900 hover:bg-sky-100'
+                }`;
+            });
+
+            // Sync custom input when not focused
+            if (document.activeElement !== customValueInput) {
+                customValueInput.value = state.coinValue.toFixed(2);
+            }
+
+            // Update Currency Buttons
+            document.querySelectorAll('.currency-btn').forEach(btn => {
+                const isActive = btn.dataset.currency === state.currency;
+                btn.className = `currency-btn w-10 h-10 rounded-xl font-display font-bold text-lg border-2 transition cursor-pointer ${
+                    isActive
+                        ? 'bg-emerald-500 border-emerald-600 text-white shadow-sm'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                }`;
+            });
+
+            // Update Sound Toggle
+            soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+            soundText.textContent = state.soundEnabled ? 'ON' : 'OFF';
+            soundToggleBtn.className = `flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-sm border-2 transition cursor-pointer ${
+                state.soundEnabled
+                    ? 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                    : 'bg-slate-100 border-slate-300 text-slate-500'
+            }`;
+        }
+
+        function spawnBubble(text, colorClass = 'bg-amber-300 text-slate-900 border-white') {
+            const bubble = document.createElement('div');
+            const randomLeft = 35 + Math.random() * 30;
+            bubble.className = `bubble-animate absolute top-4 px-4 py-1.5 rounded-full border-4 font-display font-bold text-lg shadow-lg whitespace-nowrap ${colorClass}`;
+            bubble.style.left = `${randomLeft}%`;
+            bubble.textContent = text;
+            bubbleContainer.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 1300);
+        }
+
+        function bounceJar() {
+            glassJar.classList.remove('jar-bounce');
+            void glassJar.offsetWidth; // trigger reflow
+            glassJar.classList.add('jar-bounce');
+        }
+
+        /* =========================================================
+           5. EVENT LISTENERS
+           ========================================================= */
+        document.getElementById('addCoinBtn').addEventListener('click', () => {
+            state.coinCount++;
+            saveState();
+            updateUI();
+            addVisualCoin();
+            bounceJar();
+            playCoinClink();
+            const phrase = SILLY_PHRASES[Math.floor(Math.random() * SILLY_PHRASES.length)];
+            spawnBubble(phrase, 'bg-yellow-300 text-slate-900 border-white');
+        });
+
+        document.getElementById('removeCoinBtn').addEventListener('click', () => {
+            if (state.coinCount <= 0) {
+                spawnBubble("Jar's empty! 🫙", 'bg-sky-100 text-sky-900 border-white');
+                return;
+            }
+            state.coinCount--;
+            saveState();
+            updateUI();
+            removeVisualCoin();
+            bounceJar();
+            playPopSound();
+            spawnBubble("Good job, Dad! 👍", 'bg-emerald-200 text-emerald-900 border-white');
+        });
+
+        // Empty Jar Modal Logic
+        const confirmModal = document.getElementById('confirmModal');
+        const modalSummaryText = document.getElementById('modalSummaryText');
+
+        document.getElementById('emptyJarBtn').addEventListener('click', () => {
+            if (state.coinCount <= 0) {
+                spawnBubble("Already empty! ✨", 'bg-sky-100 text-sky-900 border-white');
+                return;
+            }
+            const total = formatMoney(state.coinCount * state.coinValue);
+            modalSummaryText.textContent = `Really empty all ${state.coinCount} ${state.coinCount === 1 ? 'coin' : 'coins'} (${total}) from the jar?`;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+
+        document.getElementById('cancelEmptyBtn').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        document.getElementById('confirmEmptyBtn').addEventListener('click', () => {
+            state.coinCount = 0;
+            saveState();
+            updateUI();
+            emptyVisualCoins();
+            playEmptySound();
+            spawnBubble("All cashed in! 🎉", 'bg-pink-200 text-pink-900 border-white');
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+
+        // Settings Panel Toggle
+        const settingsPanel = document.getElementById('settingsPanel');
+        document.getElementById('settingsToggleBtn').addEventListener('click', () => {
+            settingsPanel.classList.toggle('hidden');
+        });
+        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+            settingsPanel.classList.add('hidden');
+        });
+
+        // Preset Coin Values
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = parseFloat(btn.dataset.value);
+                if (!isNaN(val) && val > 0) {
+                    state.coinValue = val;
+                    saveState();
+                    updateUI();
+                }
+            });
+        });
+
+        // Custom Coin Value Input
+        customValueInput.addEventListener('input', () => {
+            const val = parseFloat(customValueInput.value);
+            if (!isNaN(val) && val > 0 && val <= 1000) {
+                state.coinValue = val;
+                saveState();
+                updateUI();
+            }
+        });
+
+        // Currency Buttons
+        document.querySelectorAll('.currency-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.currency = btn.dataset.currency;
+                saveState();
+                updateUI();
+            });
+        });
+
+        // Sound Effects Toggle
+        soundToggleBtn.addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateUI();
+            if (state.soundEnabled) playCoinClink();
+        });
+
+        // Close modal if tapping backdrop
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+            }
+        });
+
+        // Responsive Canvas Resize
+        window.addEventListener('resize', resizeCanvas);
+
+        /* =========================================================
+           6. INITIALIZE ON LOAD
+           ========================================================= */
+        window.onload = function () {
+            resizeCanvas();
+            updateUI();
+            syncCoinsOnLoad();
+            animateLoop();
+            initFirebaseSync();
+        };
+    </script>
+</body>
+</html>
